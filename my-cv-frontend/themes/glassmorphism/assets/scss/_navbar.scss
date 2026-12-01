@@ -36,16 +36,12 @@
     cursor: pointer;
 
     span {
-        color: var(--accent-text);
+        color: var(--primary-600);
         font-weight: 700;
     }
 
     &:hover span {
-        color: var(--primary-800);
-
-        [data-theme="dark"] & {
-            color: var(--primary-300);
-        }
+        color: var(--primary-700);
     }
 }
 
@@ -68,11 +64,11 @@
     position: relative;
 
     &:hover {
-        color: var(--accent-text);
+        color: var(--primary-600);
     }
 
     &.active {
-        color: var(--accent-text);
+        color: var(--primary-600);
     }
 }
 
@@ -273,19 +269,15 @@
     transition: color 0.2s ease;
 
     &:hover {
-        color: var(--accent-text);
+        color: var(--primary-500);
     }
 
     &.mobile-link-contact {
-        color: var(--accent-text);
+        color: var(--primary-600);
         font-weight: 700;
     }
 
     &.mobile-link-contact:hover {
-        color: var(--primary-800);
-
-        [data-theme="dark"] & {
-            color: var(--primary-300);
-        }
+        color: var(--primary-700);
     }
 }

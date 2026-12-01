@@ -35,7 +35,7 @@
         }
 
         strong {
-            background: var(--gradient-accent);
+            background: linear-gradient(to right, var(--primary-500), #f59e0b);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -120,7 +120,7 @@
 
     &:hover {
         background-color: rgba(255, 255, 255, 0.5);
-        color: var(--accent-text);
+        color: var(--primary-500);
 
         [data-theme="dark"] & {
             background-color: rgba(30, 41, 59, 0.5);

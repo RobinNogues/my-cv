@@ -103,14 +103,14 @@ img {
 
 // Text utilities
 .text-gradient {
-    background: var(--gradient-accent);
+    background: linear-gradient(to right, var(--primary-500), #f59e0b);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
 
 .text-primary-500 {
-    color: var(--accent-text);
+    color: var(--primary-500);
 }
 
 .text-muted {
@@ -157,7 +157,7 @@ img {
     align-items: center;
 
     .icon {
-        color: var(--accent-icon);
+        color: var(--primary-500);
     }
 }
 
