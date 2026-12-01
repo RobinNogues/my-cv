@@ -2,6 +2,8 @@
 // CARDS (Projects, Education, Certifications, About)
 // =============================================================================
 
+@use 'mixins' as *;
+
 // Grid layouts
 
 .grid-2 {
@@ -9,7 +11,7 @@
     gap: 1.5rem;
     align-items: stretch; // Cards stretch to equal height
 
-    @media (min-width: 1024px) {
+    @media (min-width: $bp-desktop) {
         grid-template-columns: repeat(2, 1fr);
     }
 }
@@ -19,31 +21,12 @@
     gap: 1.5rem;
     align-items: start;
 
-    @media (min-width: 1024px) {
+    @media (min-width: $bp-tablet) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: $bp-desktop) {
         grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-// Base card mixin
-@mixin card-base {
-    padding: 1.5rem;
-    border-radius: 1rem;
-    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease;
-
-    // Fix for disappearing content on scroll/hover (rendering glitch)
-    backface-visibility: hidden;
-    transform-style: preserve-3d;
-    perspective: 1000px;
-    will-change: transform;
-
-    &:hover {
-        transform: translateY(-0.5rem);
-        border-color: var(--primary-500);
-        box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.25);
-    }
-
-    [data-theme="dark"] &:hover {
-        box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.3);
     }
 }
 
@@ -393,7 +376,7 @@ details[open] .summary-chevron {
     display: grid;
     gap: 3rem;
 
-    @media (min-width: 1024px) {
+    @media (min-width: $bp-desktop) {
         grid-template-columns: repeat(3, 1fr);
     }
 }
@@ -415,5 +398,4 @@ details[open] .summary-chevron {
     color: var(--text-muted);
     font-size: 0.875rem;
     line-height: 1.7;
-    text-align: justify;
 }

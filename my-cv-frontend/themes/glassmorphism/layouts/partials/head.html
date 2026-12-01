@@ -11,8 +11,10 @@
 <!-- Preload LCP Image -->
 <link rel="preload" as="image" href="{{ $heroImg.RelPermalink }}" fetchpriority="high">
 
+{{- if not hugo.IsServer }}
 <!-- Preconnect to analytics (GoatCounter) -->
-<link rel="preconnect" href="https://stats.{{ $site.url | replaceRE "https?://" "" }}">
+<link rel="preconnect" href="https://stats.{{ $site.url | replaceRE "^https?://" "" }}">
+{{- end }}
 
 <!-- Preload Theme Init Script -->
 <link rel="preload" href="{{ $themeInit.RelPermalink }}" as="script">
@@ -75,7 +77,7 @@
   crossorigin>
 
 <!-- Styles -->
-{{- $style := resources.Get "scss/main.scss" | toCSS | minify | fingerprint -}}
+{{- $style := resources.Get "scss/main.scss" | css.Sass (dict "transpiler" "dartsass") | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $style.RelPermalink }}">
 
 <!-- Theme Initialization (must run before render) -->
