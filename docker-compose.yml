@@ -63,7 +63,7 @@ services:
 
   goatcounter:
     <<: *common-config
-    image: arp242/goatcounter@sha256:791df3317bf5ce379511181a4802aaf29127a318b372d4fe39ec59e1c5af44be
+    image: arp242/goatcounter@sha256:791df3317bf5ce379511181a4802aaf29127a318b372d4fe39ec59e1c5af44be # 2025-12-15 (7e91d8a9bdbb)
     container_name: cv_goatcounter
     restart: unless-stopped
     mem_limit: 128m
