@@ -36,12 +36,12 @@
     cursor: pointer;
 
     span {
-        color: var(--primary-600);
+        color: var(--primary-500);
         font-weight: 700;
     }
 
     &:hover span {
-        color: var(--primary-700);
+        color: var(--primary-600);
     }
 }
 
@@ -64,11 +64,11 @@
     position: relative;
 
     &:hover {
-        color: var(--primary-600);
+        color: var(--primary-500);
     }
 
     &.active {
-        color: var(--primary-600);
+        color: var(--primary-500);
     }
 }
 
@@ -273,11 +273,11 @@
     }
 
     &.mobile-link-contact {
-        color: var(--primary-600);
+        color: var(--primary-500);
         font-weight: 700;
     }
 
     &.mobile-link-contact:hover {
-        color: var(--primary-700);
+        color: var(--primary-600);
     }
 }
