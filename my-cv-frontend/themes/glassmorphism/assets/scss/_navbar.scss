@@ -36,12 +36,20 @@
     cursor: pointer;
 
     span {
-        color: var(--primary-500);
+        color: var(--primary-600);
         font-weight: 700;
+
+        [data-theme="dark"] & {
+            color: var(--primary-500);
+        }
     }
 
     &:hover span {
-        color: var(--primary-600);
+        color: var(--primary-700);
+
+        [data-theme="dark"] & {
+            color: var(--primary-400);
+        }
     }
 }
 
@@ -64,11 +72,19 @@
     position: relative;
 
     &:hover {
-        color: var(--primary-500);
+        color: var(--primary-600);
+
+        [data-theme="dark"] & {
+            color: var(--primary-500);
+        }
     }
 
     &.active {
-        color: var(--primary-500);
+        color: var(--primary-600);
+
+        [data-theme="dark"] & {
+            color: var(--primary-500);
+        }
     }
 }
 
@@ -273,11 +289,19 @@
     }
 
     &.mobile-link-contact {
-        color: var(--primary-500);
+        color: var(--primary-600);
         font-weight: 700;
+
+        [data-theme="dark"] & {
+            color: var(--primary-500);
+        }
     }
 
     &.mobile-link-contact:hover {
-        color: var(--primary-600);
+        color: var(--primary-700);
+
+        [data-theme="dark"] & {
+            color: var(--primary-400);
+        }
     }
 }
