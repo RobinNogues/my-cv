@@ -77,11 +77,8 @@
     }
 
     &:focus-visible {
-        border-color: var(--primary-600);
-
-        [data-theme="dark"] & {
-            border-color: var(--primary-400);
-        }
+        outline: none;
+        border-color: var(--primary-500);
     }
 }
 

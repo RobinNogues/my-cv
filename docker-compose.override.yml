@@ -1,8 +1,11 @@
 services:
   frontend:
     image: ""
+    user: "1000:1000"
     read_only: false
     mem_limit: 512m
+    tmpfs:
+      - /tmp:uid=1000,gid=1000
     build:
       context: .
       dockerfile: my-cv-frontend/Dockerfile
