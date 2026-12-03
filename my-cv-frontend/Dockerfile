@@ -1,5 +1,5 @@
 # Stage 1: Development with Hugo server & live-reload
-FROM hugomods/hugo:exts AS dev
+FROM hugomods/hugo:exts@sha256:dcbc5b53c4e53bb74a7c986caf58a3954395a1e9d8dc9bb492f2c610a7cf6eb0 AS dev
 
 ARG FA_VERSION=6.7.2
 ARG FA_SHA256=794284b4ac7f3e30825bbeea1a073f542c45dff83f8146625f600f1015c9d52b
@@ -30,14 +30,14 @@ COPY content.yaml ./data/content.yaml
 
 RUN hugo --minify
 
-# Stage 3: Production runtime - pure lightweight Nginx
-FROM nginx:alpine AS prod
+# Stage 3: Production runtime - pure lightweight unprivileged Nginx
+FROM nginxinc/nginx-unprivileged:1.27-alpine@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0 AS prod
 
 COPY --from=builder /src/public /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:80/ || exit 1
+    CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

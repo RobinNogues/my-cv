@@ -1,17 +1,12 @@
 name: Build and Deploy to Production VPS
 
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
     branches:
       - main
-    paths:
-      - 'my-cv-frontend/**'
-      - 'my-cv-backend/**'
-      - 'caddy/**'
-      - 'content.yaml'
-      - 'hugo.yaml'
-      - 'docker-compose.yml'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 concurrency:
@@ -20,10 +15,51 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
+  IMAGE_TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
+  check-changes:
+    name: Check Deployable Changes
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      deploy: ${{ steps.diff.outputs.deploy }}
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.IMAGE_TAG }}
+          fetch-depth: 2
+
+      - name: Check modified paths
+        id: diff
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only HEAD~1 HEAD -- \
+            my-cv-frontend/ \
+            my-cv-backend/ \
+            caddy/ \
+            content.yaml \
+            hugo.yaml \
+            docker-compose.yml \
+            .github/workflows/deploy.yml)
+          if [ -n "$CHANGED" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-push:
     name: Build & Push (${{ matrix.name }})
+    needs: check-changes
+    if: needs.check-changes.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,6 +79,8 @@ jobs:
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
+        with:
+          ref: ${{ env.IMAGE_TAG }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -61,7 +99,7 @@ jobs:
           file: ${{ matrix.file }}
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ matrix.image }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ matrix.image }}:${{ env.IMAGE_TAG }}
             ${{ env.REGISTRY }}/${{ matrix.image }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -76,14 +114,21 @@ jobs:
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
+        with:
+          ref: ${{ env.IMAGE_TAG }}
 
-      - name: Create deployment directory on VPS
+      - name: Backup current deployment config on VPS
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
-          script: mkdir -p ${{ secrets.VPS_DIR }}/caddy
+          script: |
+            mkdir -p ${{ secrets.VPS_DIR }}/caddy
+            cd ${{ secrets.VPS_DIR }}
+            [ -f docker-compose.yml ] && cp docker-compose.yml docker-compose.yml.bak || true
+            [ -f caddy/Caddyfile ] && cp caddy/Caddyfile caddy/Caddyfile.bak || true
+            [ -f .env ] && cp .env .env.bak || true
 
       - name: Copy deployment files to VPS
         uses: appleboy/scp-action@v1
@@ -91,7 +136,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
-          source: "docker-compose.yml,caddy/Caddyfile,content.yaml,hugo.yaml"
+          source: "docker-compose.yml,caddy/Caddyfile"
           target: "${{ secrets.VPS_DIR }}"
 
       - name: Deploy via SSH
@@ -105,6 +150,7 @@ jobs:
 
             # Create centralized environment file
             cat <<EOF > .env
+            IMAGE_TAG=${{ env.IMAGE_TAG }}
             DOMAIN=${{ secrets.DOMAIN }}
             EMAIL=${{ secrets.EMAIL }}
             EMAIL_PASS=${{ secrets.EMAIL_PASS }}
@@ -114,8 +160,18 @@ jobs:
 
             printf "%s" "${{ secrets.GHCR_TOKEN }}" | docker login ${{ env.REGISTRY }} -u ${{ github.actor }} --password-stdin
 
-            docker compose pull
-            docker compose up -d --force-recreate --remove-orphans
+            if ! (docker compose pull && docker compose up -d --force-recreate --remove-orphans --wait); then
+              echo "Deployment failed, rolling back to previous config and image..."
+              [ -f docker-compose.yml.bak ] && mv docker-compose.yml.bak docker-compose.yml || true
+              [ -f caddy/Caddyfile.bak ] && mv caddy/Caddyfile.bak caddy/Caddyfile || true
+              if [ -f .env.bak ]; then
+                mv .env.bak .env
+                docker compose up -d --force-recreate --remove-orphans --wait || true
+              fi
+              exit 1
+            fi
+
+            rm -f docker-compose.yml.bak caddy/Caddyfile.bak .env.bak
             docker image prune -f
 
   cleanup-ghcr:

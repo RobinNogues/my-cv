@@ -88,7 +88,7 @@ For local development, you can set `DOMAIN=localhost`. In production, set it to 
 
 ### 3. Customize CV Content
 
-All resume data (experience, skills, projects, education) is decoupled from the codebase and defined in `content.yaml`. This allows you to easily update or extend your CV content without writing or modifying any HTML. The frontend container mounts this file and Hugo compiles it into static HTML upon container startup.
+All resume data (experience, skills, projects, education) is decoupled from the codebase and defined in `content.yaml`. This allows you to easily update or extend your CV content without writing or modifying any HTML. In local development, the frontend container mounts this file for live-reload; in production, Hugo compiles it into static HTML baked directly into the Nginx image at build time.
 
 ### 4. Build and Run
 

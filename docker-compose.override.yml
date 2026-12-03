@@ -1,6 +1,8 @@
 services:
   frontend:
     image: ""
+    read_only: false
+    mem_limit: 512m
     build:
       context: .
       dockerfile: my-cv-frontend/Dockerfile
@@ -23,7 +25,6 @@ services:
       - "8000:8000"
 
   caddy:
-    image: caddy:alpine
     ports:
       - "80:80"
       - "443:443"

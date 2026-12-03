@@ -121,7 +121,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Validate Compose configuration
+      - name: Validate Compose configuration (prod)
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Validate Compose configuration (local override)
         run: docker compose config --quiet
 
       - name: Validate Caddyfile (prod)
@@ -130,13 +133,13 @@ jobs:
             -e DOMAIN=example.com \
             -e EMAIL=admin@example.com \
             -v "$(pwd)/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" \
-            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+            caddy:2.9-alpine@sha256:b4e3952384eb9524a887633ce65c752dd7c71314d2c2acf98cd5c715aaa534f0 caddy validate --config /etc/caddy/Caddyfile
 
       - name: Validate Caddyfile (local)
         run: |
           docker run --rm \
             -v "$(pwd)/caddy/Caddyfile.local:/etc/caddy/Caddyfile:ro" \
-            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+            caddy:2.9-alpine@sha256:b4e3952384eb9524a887633ce65c752dd7c71314d2c2acf98cd5c715aaa534f0 caddy validate --config /etc/caddy/Caddyfile
 
   ci-gate:
     name: CI Gate
