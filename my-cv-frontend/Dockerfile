@@ -18,9 +18,9 @@ RUN wget -qO /tmp/fa.tgz "https://registry.npmjs.org/@fortawesome/fontawesome-fr
 
 COPY my-cv-frontend/themes/ themes/
 
-EXPOSE 80
+EXPOSE 8080
 
-CMD ["hugo", "server", "--bind", "0.0.0.0", "--port", "80", "--appendPort=false", "--watch", "--poll", "1000ms"]
+CMD ["hugo", "server", "--bind", "0.0.0.0", "--port", "8080", "--appendPort=false", "--watch", "--poll", "1000ms"]
 
 # Stage 2: Production site builder
 FROM dev AS builder
