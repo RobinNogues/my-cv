@@ -12,7 +12,7 @@ services:
       - ./hugo.yaml:/src/hugo.yaml:ro
       - ./my-cv-frontend/themes:/src/themes:ro
     ports:
-      - "8081:80"
+      - "8081:8080"
 
   backend:
     image: ""
@@ -25,25 +25,12 @@ services:
       - "8000:8000"
 
   caddy:
-    ports:
-      - "80:80"
-      - "443:443"
     volumes:
       - ./caddy/Caddyfile.local:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
     environment:
       - DOMAIN=localhost
       - EMAIL=dev@localhost
-    depends_on:
-      - frontend
-      - backend
-      - goatcounter
 
   goatcounter:
     ports:
       - "8082:8080"
-
-volumes:
-  caddy_data:
-  caddy_config:
